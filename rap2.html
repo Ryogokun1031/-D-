@@ -1592,12 +1592,24 @@
           setup = BAR1_SETUPS[Math.floor(Math.random() * BAR1_SETUPS.length)];
           choices = pickBalancedChoices(ALL_BAR1_CHOICES, state.usedWordsThisTurn, "");
         } else {
+          // ← 後攻の1小節目（ここを元のコードに戻す）
+          const quote = state.p1LastWord ? `「${state.p1LastWord.text}」` : "その言葉";
+          const tpl = P2_ANSWER_SETUPS[Math.floor(Math.random() * P2_ANSWER_SETUPS.length)];
+          setup = tpl.replace("{W}", quote);
+          choices = pickBalancedChoices(P2_ANSWER_CHOICES, state.usedWordsThisTurn, prevV);
+        }
+      } else if (state.pendingNextBar) {
+        // 前の小節で選んだ言葉専用の分岐（setup_line + choices）を最優先で反映！
+        setup = state.pendingNextBar.setup_line;
+        choices = pickBalancedChoices(state.pendingNextBar.choices, state.usedWordsThisTurn, prevV);
+        state.pendingNextBar = null;
+      } else {
+        // ← BAR 2〜4（バリエーション追加コードはここに入れる）
         const route = state.currentRouteKey ? BRANCH_ROUTES[state.currentRouteKey] : null;
         const barDef = (route && route[state.barIndex - 1])
           ? route[state.barIndex - 1]
           : DEFAULT_ROUTE_BARS[Math.min(state.barIndex - 1, 2)];
 
-        // ルート固有の地の文が複数あればランダム、1つだけでも40%の確率で汎用地の文に変化させる
         const extraSetups = EXTRA_BAR_SETUPS[state.barIndex] || [];
         if (Array.isArray(barDef.setup_lines) && barDef.setup_lines.length > 0) {
           setup = barDef.setup_lines[Math.floor(Math.random() * barDef.setup_lines.length)];
@@ -1607,20 +1619,8 @@
           setup = barDef.setup_line;
         }
 
-        // ルート固有の4択 ＋ 追加候補プールを混ぜて毎回フレッシュな4択にする
         const mergedPool = [...barDef.choices, ...EXTRA_BAR_CHOICES];
         choices = pickBalancedChoices(mergedPool, state.usedWordsThisTurn, prevV);
-      }
-      } else if (state.pendingNextBar) {
-        // 前の小節で選んだ言葉専用の分岐（setup_line + choices）を最優先で反映！
-        setup = state.pendingNextBar.setup_line;
-        choices = pickBalancedChoices(state.pendingNextBar.choices, state.usedWordsThisTurn, prevV);
-        state.pendingNextBar = null;
-      } else {
-        const route = state.currentRouteKey ? BRANCH_ROUTES[state.currentRouteKey] : null;
-        const barDef = (route && route[state.barIndex - 1]) ? route[state.barIndex - 1] : DEFAULT_ROUTE_BARS[Math.min(state.barIndex - 1, 2)];
-        setup = barDef.setup_line;
-        choices = pickBalancedChoices(barDef.choices, state.usedWordsThisTurn, prevV);
       }
 
       choices.forEach(c => state.usedWordsThisTurn.add(c.text));
