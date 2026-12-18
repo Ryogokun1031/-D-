@@ -1526,6 +1526,56 @@
     // =========================================================================
     // 6. 設計図準拠：必ず4択を保証 + roleバランス + 重複禁止 + nextBar反映
     // =========================================================================
+    // 希少な語尾の母音でも絶対に韻を踏める予備バンク
+    const RHYME_FALLBACK_BANK = [
+      { id: "RF1", text: "前例ねえ", reading: "ぜんれいねえ", vowels: "e-n-e-i-e-e", role: "HARD_RHYME", rhyme_score: 88, punch_score: 82, context_fit: 82, crowd_reaction: "OHHH", next_hook: "前例のない一撃をかます", note: "語尾の母音 e-e でしっかり踏める！" },
+      { id: "RF2", text: "減点ぜろ", reading: "げんてんぜろ", vowels: "e-n-e-n-e-o", role: "HARD_RHYME", rhyme_score: 86, punch_score: 84, context_fit: 85, crowd_reaction: "OHHH", next_hook: "文句なしの満点回答", note: "バトル向けの鋭いワード！" },
+      { id: "RF3", text: "逃げ道ねえ", reading: "にげみちねえ", vowels: "i-e-i-i-e-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "完全に追い詰めたぞ", note: "語尾 e-e の響きと意味が◎！" },
+      { id: "RF4", text: "青空", reading: "あおぞら", vowels: "a-o-o-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 76, context_fit: 78, crowd_reaction: "OHHH", next_hook: "晴れ渡る俺のステージ", note: "語尾 o-a で綺麗に踏める！" },
+      { id: "RF5", text: "大トラ", reading: "おおとら", vowels: "o-o-o-a", role: "PUNCHLINE", rhyme_score: 86, punch_score: 80, context_fit: 76, crowd_reaction: "OHHH", next_hook: "酔っ払いみたいにフラフラだな", note: "語尾 o-a で踏めるユニークな返し！" },
+      { id: "RF6", text: "ドーン！", reading: "どーん", vowels: "o-o-n", role: "PUNCHLINE", rhyme_score: 90, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "一発デカいのをブチ込む", note: "語尾 o-o-n でガチ韻！" },
+      { id: "RF7", text: "サイクロン", reading: "さいくろん", vowels: "a-i-u-o-n", role: "HARD_RHYME", rhyme_score: 88, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "会場を渦に巻き込むぜ", note: "語尾 o-n でしっかり踏める！" },
+      { id: "RF8", text: "逆転劇", reading: "ぎゃくてんげき", vowels: "a-u-e-n-e-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "ここから全部ひっくり返す", note: "流れを変える一撃！" },
+      { id: "RF9", text: "完全無欠", reading: "かんぜんむけつ", vowels: "a-n-e-n-u-e-u", role: "HARD_RHYME", rhyme_score: 88, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "スキが一つもないフロウ", note: "強キャラ感全開のワード！" },
+      { id: "RF10", text: "勝敗確定", reading: "しょうはいかくてい", vowels: "o-u-a-i-a-u-e-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 92, context_fit: 92, crowd_reaction: "SICK", next_hook: "ここで結果が見えちまったな", note: "決めに使える強いワード！" },
+      { id: "RF11", text: "連敗確定", reading: "れんぱいかくてい", vowels: "e-n-a-i-a-u-e-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "OHHH", next_hook: "今日も負けが確定したな", note: "相手に刺さるディスワード！" },
+      { id: "RF12", text: "限界突破", reading: "げんかいとっぱ", vowels: "e-n-a-i-o-a", role: "HARD_RHYME", rhyme_score: 86, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "テンション上限ブチ抜ける", note: "語尾 o-a も踏みやすい！" },
+      { id: "RF13", text: "時間停止", reading: "じかんていし", vowels: "i-a-n-e-i-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "会場の空気を全部止める", note: "カッコいい決めワード！" },
+      { id: "RF14", text: "お前がキレ", reading: "おまえがきれ", vowels: "o-a-e-a-i-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "冷静さを失って自爆だな", note: "語尾 i-e でしっかり踏める！" },
+      { id: "RF15", text: "名言の嵐", reading: "めいげんのあらし", vowels: "e-i-e-n-o-a-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "パンチラインの雨を降らす", note: "勢いのあるワード！" },
+      { id: "RF16", text: "ど真ん中", reading: "どまんなか", vowels: "o-a-n-a-a", role: "HARD_RHYME", rhyme_score: 82, punch_score: 84, context_fit: 84, crowd_reaction: "OHHH", next_hook: "核心をストレートに撃ち抜く", note: "語尾 a-a で踏みやすい！" },
+      { id: "RF17", text: "勝てるわけない", reading: "かてるわけない", vowels: "a-e-u-a-e-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 90, context_fit: 92, crowd_reaction: "OHHH", next_hook: "実力差がハッキリしすぎだ", note: "ストレートな煽りワード！" },
+      { id: "RF18", text: "一番乗り", reading: "いちばんのり", vowels: "i-i-a-n-o-i", role: "HARD_RHYME", rhyme_score: 86, punch_score: 82, context_fit: 84, crowd_reaction: "OHHH", next_hook: "頂上は俺が先にもらう", note: "語尾 o-i で踏めるワード！" },
+      { id: "RF19", text: "大逆転の渦", reading: "だいぎゃくてんのうず", vowels: "a-i-a-u-e-n-o-u-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "ここから一気に巻き返す", note: "語尾 u-u で踏める！" },
+      { id: "RF20", text: "不戦勝", reading: "ふせんしょう", vowels: "u-e-n-o-u", role: "HARD_RHYME", rhyme_score: 86, punch_score: 86, context_fit: 86, crowd_reaction: "OHHH", next_hook: "戦う前に決着ついてる", note: "語尾 o-u でガチ韻！" },
+      { id: "RF21", text: "絶対王座", reading: "ぜったいおうざ", vowels: "e-a-i-o-u-a", role: "PUNCHLINE", rhyme_score: 84, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "この椅子は誰にも渡さない", note: "王者感バッチリ！" },
+      { id: "RF22", text: "大爆笑", reading: "だいばくしょう", vowels: "a-i-a-u-o-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "客も笑って見てられない", note: "語尾 o-u でしっかり踏める！" },
+      { id: "RF23", text: "電光石火", reading: "でんこうせっか", vowels: "e-n-o-u-e-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "目にも止まらぬスピード決着", note: "語尾 e-a で踏みやすい！" },
+      { id: "RF24", text: "大炎上", reading: "だいえんじょう", vowels: "a-i-e-n-o-u", role: "PUNCHLINE", rhyme_score: 86, punch_score: 90, context_fit: 88, crowd_reaction: "SICK", next_hook: "言葉一発で全部燃やす", note: "現代っぽい強いワード！" },
+      { id: "RF25", text: "大ブーイング", reading: "だいぶーいんぐ", vowels: "a-i-u-u-i-n-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 86, crowd_reaction: "OHHH", next_hook: "会場中がしらけてるぞ", note: "バトル向けの鋭いワード！" },
+      { id: "RF26", text: "完全制覇", reading: "かんぜんせいは", vowels: "a-n-e-n-e-i-a", role: "HARD_RHYME", rhyme_score: 88, punch_score: 92, context_fit: 90, crowd_reaction: "SICK", next_hook: "全部のステージを制圧する", note: "語尾 i-a でしっかり踏める！" },
+      { id: "RF27", text: "終戦だ", reading: "しゅうせんだ", vowels: "u-u-e-n-a", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "戦いはもうここで終わりだ", note: "語尾 n-a で踏みやすい！" },
+      { id: "RF28", text: "大喝采", reading: "だいかっさい", vowels: "a-i-a-a-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "拍手と歓声が鳴り止まない", note: "語尾 a-i で踏める！" },
+      { id: "RF29", text: "大損だな", reading: "おおぞんだな", vowels: "o-o-o-n-a-a", role: "PUNCHLINE", rhyme_score: 82, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "出てきただけで赤字確定", note: "語尾 a-a で踏みやすい！" },
+      { id: "RF30", text: "一網打尽", reading: "いちもうだじん", vowels: "i-i-o-u-a-i-n", role: "HARD_RHYME", rhyme_score: 86, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "まとめて全部なぎ倒す", note: "語尾 i-n でしっかり踏める！" },
+      { id: "RF31", text: "秒速沈没", reading: "びょうそくちんぼつ", vowels: "o-u-o-u-i-n-o-u", role: "PUNCHLINE", rhyme_score: 82, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "浮かび上がる前に終わりだ", note: "語尾 o-u で踏める！" },
+      { id: "RF32", text: "気絶する", reading: "きぜつする", vowels: "i-e-u-u-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 84, crowd_reaction: "OHHH", next_hook: "あまりの差に立ってられない", note: "語尾 u-u で踏める！" },
+      { id: "RF33", text: "絶対領域", reading: "ぜったいりょういき", vowels: "e-a-i-o-u-i-i", role: "HARD_RHYME", rhyme_score: 82, punch_score: 82, context_fit: 78, crowd_reaction: "OHHH", next_hook: "誰にも踏み込ませない", note: "語尾 i-i で踏める！" },
+      { id: "RF34", text: "名残惜しい", reading: "なごりおしい", vowels: "a-o-i-o-i-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 76, context_fit: 78, crowd_reaction: "OHHH", next_hook: "でももうお前の出番は終了", note: "語尾 i-i で踏める！" },
+      { id: "RF35", text: "最強の証", reading: "さいきょうのあかし", vowels: "a-i-o-u-o-a-a-i", role: "PUNCHLINE", rhyme_score: 82, punch_score: 90, context_fit: 90, crowd_reaction: "SICK", next_hook: "俺の名前を刻み込むぜ", note: "語尾 a-i で踏める！" },
+      { id: "RF36", text: "音速突破", reading: "おんそくとっぱ", vowels: "o-n-o-u-o-a", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 86, crowd_reaction: "OHHH", next_hook: "マッハで置き去りにする", note: "語尾 o-a で踏める！" },
+      { id: "RF37", text: "一発退場", reading: "いっぱつたいじょう", vowels: "i-a-u-a-i-o-u", role: "PUNCHLINE", rhyme_score: 84, punch_score: 92, context_fit: 92, crowd_reaction: "SICK", next_hook: "イエローなしの一発レッド", note: "語尾 o-u で踏める！" },
+      { id: "RF38", text: "白旗振れ", reading: "しろはたふれ", vowels: "i-o-a-a-u-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 90, context_fit: 90, crowd_reaction: "OHHH", next_hook: "降参するなら今のうちだ", note: "語尾 u-e で踏める！" },
+      { id: "RF39", text: "完敗の極み", reading: "かんぱいのきわみ", vowels: "a-n-a-i-o-i-a-i", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "言い訳ひとつ出てこないな", note: "語尾 a-i で踏める！" },
+      { id: "RF40", text: "本物の響き", reading: "ほんもののひびき", vowels: "o-n-o-o-o-i-i-i", role: "HARD_RHYME", rhyme_score: 84, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "偽物との差を耳に刻め", note: "語尾 i-i で踏める！" },
+      { id: "RF41", text: "ぜんぶマネ", reading: "ぜんぶまね", vowels: "e-n-u-a-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "俺のフロウのパクリだろ", note: "語尾の母音 n-e でしっかり踏める！" },
+      { id: "RF42", text: "本音でぶつけ", reading: "ほんねでぶつけ", vowels: "o-n-e-e-u-u-e", role: "PUNCHLINE", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "OHHH", next_hook: "飾り気ゼロの本音を叩き込む", note: "語尾の響きも気持ちいい！" },
+      { id: "RF43", text: "キング", reading: "きんぐ", vowels: "i-n-u", role: "HARD_RHYME", rhyme_score: 90, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "このステージの王者は俺だ", note: "語尾 n-u でガチ韻！" },
+      { id: "RF44", text: "すぐ死ぬ", reading: "すぐしぬ", vowels: "u-u-i-u", role: "PUNCHLINE", rhyme_score: 82, punch_score: 84, context_fit: 82, crowd_reaction: "OHHH", next_hook: "一瞬で退場させてやる", note: "語尾の響きで踏める！" },
+      { id: "RF45", text: "先手", reading: "せんて", vowels: "e-n-e", role: "HARD_RHYME", rhyme_score: 92, punch_score: 86, context_fit: 88, crowd_reaction: "SICK", next_hook: "先に仕掛けた方が有利だ", note: "母音 e-n-e 完全一致のガチ韻！" },
+      { id: "RF46", text: "本音", reading: "ほんね", vowels: "o-n-e", role: "PUNCHLINE", rhyme_score: 88, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "建前なしのガチ勝負だ", note: "語尾 n-e でバッチリ踏める！" }
+    ];
+
     // 全ルート横断で韻を踏める単語を集めるヘルパー
     function getAllChoicePool() {
       const routeChoices = Object.values(BRANCH_ROUTES).flatMap(bars =>
@@ -1536,13 +1586,15 @@
         ...ALL_BAR1_CHOICES,
         ...P2_ANSWER_CHOICES,
         ...EXTRA_BAR_CHOICES,
+        ...RHYME_FALLBACK_BANK,
         ...routeChoices,
         ...defaultChoices
       ];
     }
 
     function pickBalancedChoices(pool, usedSet, prevVowels = "") {
-      const available = pool.filter(c => c && !usedSet.has(c.text));
+      const prevText = state.prevWordObj ? state.prevWordObj.text : "";
+      const available = pool.filter(c => c && !usedSet.has(c.text) && c.text !== prevText);
       const goodRoles = new Set(["HARD_RHYME", "PUNCHLINE"]);
       const goods = shuffle(available.filter(c => goodRoles.has(c.role) || c.crowd_reaction === "SICK" || c.crowd_reaction === "OHHH"));
       const bads = shuffle(available.filter(c => !goodRoles.has(c.role) && c.crowd_reaction !== "SICK" && c.crowd_reaction !== "OHHH"));
@@ -1550,25 +1602,40 @@
       const chosen = [];
       const cleanPrevV = (prevVowels || "").replace(/-/g, "");
       if (cleanPrevV) {
-        const rhymeCandidates = shuffle(available).filter(c => {
+        const isRhyme = (c, minMatch = 2) => {
           const cv = (c.vowels || getVowels(c.reading || "")).replace(/-/g, "");
-          return countTailVowelMatch(cleanPrevV, cv).count >= 2;
-        });
-        if (rhymeCandidates.length > 0) {
-          chosen.push(rhymeCandidates[0]);
-        } else {
+          return countTailVowelMatch(cleanPrevV, cv).count >= minMatch;
+        };
+
+        // 優先1: 現在の候補プール（未使用）から語尾2母音以上一致
+        let rhymePick = shuffle(available).find(c => isRhyme(c, 2));
+
+        // 優先2: 全ルート横断プール＋予備バンク（未使用）から語尾2母音以上一致
+        if (!rhymePick) {
           const globalPool = getAllChoicePool();
-          const globalRhyme = shuffle(globalPool).filter(c => {
-            if (usedSet.has(c.text)) return false;
-            const cv = (c.vowels || getVowels(c.reading || "")).replace(/-/g, "");
-            return countTailVowelMatch(cleanPrevV, cv).count >= 2;
-          });
-          if (globalRhyme.length > 0) chosen.push(globalRhyme[0]);
+          rhymePick = shuffle(globalPool).find(c => c && !usedSet.has(c.text) && c.text !== prevText && isRhyme(c, 2));
+        }
+
+        // 優先3: それでも無ければ使用済み制限も解除してでも語尾2母音以上一致を絶対に入れる
+        if (!rhymePick) {
+          const globalPool = getAllChoicePool();
+          rhymePick = shuffle(globalPool).find(c => c && c.text !== prevText && isRhyme(c, 2));
+        }
+
+        // 最終保険: 万が一2母音一致が存在しない場合でも語尾1母音一致を入れる
+        if (!rhymePick) {
+          const globalPool = getAllChoicePool();
+          rhymePick = shuffle(globalPool).find(c => c && c.text !== prevText && isRhyme(c, 1));
+        }
+
+        if (rhymePick) {
+          chosen.push(rhymePick);
         }
       }
 
       if (chosen.length === 0 && goods.length > 0) chosen.push(goods.shift());
-      if (bads.length > 0 && !chosen.some(x => x.text === bads[0].text)) chosen.push(bads.shift());
+      const firstBad = bads.find(b => !chosen.some(x => x.text === b.text));
+      if (firstBad) chosen.push(firstBad);
 
       const rest = shuffle([...goods, ...bads]).filter(c => !chosen.some(x => x.text === c.text));
       while (chosen.length < 4 && rest.length > 0) {
@@ -1582,7 +1649,7 @@
       }
 
       if (chosen.length < 4) {
-        const fallback = shuffle(getAllChoicePool()).filter(c => !usedSet.has(c.text) && !chosen.some(x => x.text === c.text));
+        const fallback = shuffle(getAllChoicePool()).filter(c => c && !usedSet.has(c.text) && c.text !== prevText && !chosen.some(x => x.text === c.text));
         for (const item of fallback) {
           if (chosen.length >= 4) break;
           chosen.push(item);
@@ -1591,7 +1658,7 @@
       if (chosen.length < 4) {
         for (const item of pool) {
           if (chosen.length >= 4) break;
-          if (!chosen.some(x => x.text === item.text)) chosen.push(item);
+          if (item && item.text !== prevText && !chosen.some(x => x.text === item.text)) chosen.push(item);
         }
       }
       return shuffle(chosen).slice(0, 4);
