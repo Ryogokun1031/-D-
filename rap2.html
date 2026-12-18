@@ -675,7 +675,46 @@
         ]
       }
     ];
+// 2〜4小節目の地の文バリエーション（毎回ランダムで混ぜる用）
+    const EXTRA_BAR_SETUPS = {
+      1: [ // BAR 2 用
+        "その言葉、ぶっちゃけただの",
+        "聞き飽きたぜ、お前はまるで",
+        "今のライン、俺に言わせりゃ",
+        "客の反応見ろ、まさに",
+        "勢いだけだな、中身は",
+        "返してやるよ、お前のそれは"
+      ],
+      2: [ // BAR 3 用
+        "ここから一気に畳みかける",
+        "俺のターンだ、見せつけるぞ",
+        "格の違いを刻み込むぜ",
+        "もう逃げ場はない、今ここで",
+        "ビートを支配する俺の",
+        "会場ごとひっくり返す"
+      ],
+      3: [ // BAR 4 用
+        "とどめを刺すぜ、結論は",
+        "マイクを置けよ、今夜はもう",
+        "これが最後のアンサーだ",
+        "文句なしだな、勝敗は",
+        "このステージのフィナーレは",
+        "全部まとめて決めてやる"
+      ]
+    };
 
+    // 2〜4小節目に混ぜて新鮮さを出す追加候補プール
+    const EXTRA_BAR_CHOICES = [
+      { id: "X1", text: "完全決着", reading: "かんぜんけっちゃく", vowels: "a-n-e-n-e-a-u", role: "HARD_RHYME", rhyme_score: 84, punch_score: 88, context_fit: 88, crowd_reaction: "SICK", next_hook: "文句なしで俺の勝ちだ", note: "強い韻で綺麗に締められる！" },
+      { id: "X2", text: "一撃必殺", reading: "いちげきひっさつ", vowels: "i-i-e-i-i-a-u", role: "PUNCHLINE", rhyme_score: 68, punch_score: 94, context_fit: 92, crowd_reaction: "SICK", next_hook: "一発で会場を沸かせる", note: "バッチリ刺さる決めワード！" },
+      { id: "X3", text: "秒速KO", reading: "びょうそくけーおー", vowels: "o-u-o-u-e-e-o-o", role: "PUNCHLINE", rhyme_score: 58, punch_score: 92, context_fit: 90, crowd_reaction: "OHHH", next_hook: "瞬殺で試合終了だ", note: "スピード感のあるパンチライン！" },
+      { id: "X4", text: "圧倒的差", reading: "あっとうてきさ", vowels: "a-o-u-e-i-a", role: "HARD_RHYME", rhyme_score: 80, punch_score: 86, context_fit: 88, crowd_reaction: "OHHH", next_hook: "比べ物にならない実力差", note: "王道のマウントワード！" },
+      { id: "X5", text: "空回り", reading: "からまわり", vowels: "a-a-a-a-i", role: "WEAK", rhyme_score: 36, punch_score: 35, context_fit: 52, crowd_reaction: "HMM", next_hook: "少し勢いが空振りした", note: "悪くないが一押し足りない" },
+      { id: "X6", text: "中途半端", reading: "ちゅうとはんぱ", vowels: "u-u-o-a-n-a", role: "WEAK", rhyme_score: 30, punch_score: 28, context_fit: 45, crowd_reaction: "HMM", next_hook: "もっと突き抜けてほしい", note: "惜しい、パンチ不足" },
+      { id: "X7", text: "冷蔵庫の奥", reading: "れいぞうこのおく", vowels: "e-i-o-u-o-o-o-u", role: "MISS", rhyme_score: 14, punch_score: 10, context_fit: 15, crowd_reaction: "BOOO", next_hook: "急に何の話だ", note: "流れから外れている" },
+      { id: "X8", text: "おやすみなさい", reading: "おやすみなさい", vowels: "o-a-u-i-a-a-i", role: "MISS", rhyme_score: 10, punch_score: 8, context_fit: 12, crowd_reaction: "BOOO", next_hook: "戦う前に寝ちまった", note: "バトル放棄のハズレ枠" }
+    ];
+    
     const P2_ANSWER_CHOICES = [
       { id: "A1", text: "完全論破", reading: "かんぜんろんぱ", vowels: "a-n-e-n-o-n-a", role: "HARD_RHYME", rhyme_score: 88, punch_score: 90, context_fit: 92, crowd_reaction: "SICK", next_hook: "お前のロジック全部崩す", note: "後攻の鋭いアンサー！" },
       { id: "A2", text: "倍返しだ", reading: "ばいがえしだ", vowels: "a-i-a-e-i-a", role: "PUNCHLINE", rhyme_score: 64, punch_score: 96, context_fit: 94, crowd_reaction: "SICK", next_hook: "言われた分だけ倍で返す", note: "会場が沸く王道カウンター！" },
@@ -1058,12 +1097,26 @@
         if (!isSecond) {
           setup = BAR1_SETUPS[Math.floor(Math.random() * BAR1_SETUPS.length)];
           choices = pickBalancedChoices(ALL_BAR1_CHOICES, state.usedWordsThisTurn, "");
+       } else {
+        const route = state.currentRouteKey ? BRANCH_ROUTES[state.currentRouteKey] : null;
+        const barDef = (route && route[state.barIndex - 1])
+          ? route[state.barIndex - 1]
+          : DEFAULT_ROUTE_BARS[Math.min(state.barIndex - 1, 2)];
+
+        // ルート固有の地の文が複数あればランダム、1つだけでも40%の確率で汎用地の文に変化させる
+        const extraSetups = EXTRA_BAR_SETUPS[state.barIndex] || [];
+        if (Array.isArray(barDef.setup_lines) && barDef.setup_lines.length > 0) {
+          setup = barDef.setup_lines[Math.floor(Math.random() * barDef.setup_lines.length)];
+        } else if (extraSetups.length > 0 && Math.random() < 0.4) {
+          setup = extraSetups[Math.floor(Math.random() * extraSetups.length)];
         } else {
-          const quote = state.p1LastWord ? `「${state.p1LastWord.text}」` : "その言葉";
-          const tpl = P2_ANSWER_SETUPS[Math.floor(Math.random() * P2_ANSWER_SETUPS.length)];
-          setup = tpl.replace("{W}", quote);
-          choices = pickBalancedChoices(P2_ANSWER_CHOICES, state.usedWordsThisTurn, prevV);
+          setup = barDef.setup_line;
         }
+
+        // ルート固有の4択 ＋ 追加候補プールを混ぜて毎回フレッシュな4択にする
+        const mergedPool = [...barDef.choices, ...EXTRA_BAR_CHOICES];
+        choices = pickBalancedChoices(mergedPool, state.usedWordsThisTurn, prevV);
+      }
       } else if (state.pendingNextBar) {
         // 前の小節で選んだ言葉専用の分岐（setup_line + choices）を最優先で反映！
         setup = state.pendingNextBar.setup_line;
